@@ -15,23 +15,27 @@ def create_schedule(meetings):
 
     # sort meetings by start time
     sorted_meetings = sorted(meetings)
+    # print(sorted_meetings)
     # print(time(3,0,0) < time(3,30,0))
 
     i = 0
     while i < len(sorted_meetings):
+        last_mergable_meeting_index = None
+
         # merge any overlapping meetings
-        last_mergable_meeting_index = i
         current_start = sorted_meetings[i][0]
         current_end = sorted_meetings[i][1]
 
         for j, next_meeting in enumerate(sorted_meetings[i+1:]):
+            # print(next_meeting)
             # if any subsequent meetings overlap, merge them and jump to the next meeting
             if next_meeting[0] <= current_end < next_meeting[1]:
                 current_end = next_meeting[1]
-                last_mergable_meeting_index = j
+                last_mergable_meeting_index = i + j
 
         schedule.append((current_start, current_end))
-        i = last_mergable_meeting_index + 1
+        i += last_mergable_meeting_index if last_mergable_meeting_index is not None else 1
+
 
     return schedule
 
@@ -57,13 +61,5 @@ def get_free_time(meetings):
 
         free_time.append((m[i][1], end_time))
 
-    return schedule
+    return free_time
 
-
-sample_meetings = [(time(5,0,0), time(7,0,0))
-    ,(time(1,0,0), time(2,0,0))
-    ,(time(3,0,0), time(4,0,0))
-    ,(time(3,30,0), time(6,0,0))]
-
-print(create_schedule(sample_meetings))
-# print(get_free_time(sample_meetings))

@@ -11,39 +11,25 @@ def create_schedule(meetings):
     if len(meetings) <= 1:
         return meetings
 
-    schedule = []
-
-    # sort meetings by start time
     sorted_meetings = sorted(meetings)
-    # print(sorted_meetings)
-    # print(time(3,0,0) < time(3,30,0))
 
-    i = 0
-    while i < len(sorted_meetings):
-        last_mergable_meeting_index = None
+    schedule = [sorted_meetings[0]]
 
-        # merge any overlapping meetings
-        current_start = sorted_meetings[i][0]
-        current_end = sorted_meetings[i][1]
+    for meeting in sorted_meetings[1:]:
+        last_start, last_end = schedule[-1]
 
-        for j, next_meeting in enumerate(sorted_meetings[i+1:]):
-            # print(next_meeting)
-            # if any subsequent meetings overlap, merge them and jump to the next meeting
-            if next_meeting[0] <= current_end < next_meeting[1]:
-                current_end = next_meeting[1]
-                last_mergable_meeting_index = i + j
+        current_start, current_end = meeting
 
-        schedule.append((current_start, current_end))
-        i += last_mergable_meeting_index if last_mergable_meeting_index is not None else 1
-
+        if current_start <= last_end:
+            schedule[-1] = last_start, current_end
+        else:
+            schedule.append(meeting)
 
     return schedule
 
 # get free time - returns a list of tuples representing all free time blocks
-
 def get_free_time(meetings):
     schedule = create_schedule(meetings)
-
     if len(schedule) == 0:
         return [(None, None)]
     elif len(schedule) == 1:
@@ -51,15 +37,16 @@ def get_free_time(meetings):
 
     free_time = []
 
-    for i, m in enumerate(schedule):
+    for i, meeting in enumerate(schedule):
         j = i + 1 if i + 1 < len(schedule) else -1
 
         if j < 0:
             end_time = None
         else:
-            end_time = m[j][0]
+            end_time = schedule[j][0]
 
-        free_time.append((m[i][1], end_time))
+        free_time.append((meeting[1], end_time))
 
     return free_time
+
 

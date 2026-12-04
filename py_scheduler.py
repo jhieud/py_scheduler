@@ -48,5 +48,3 @@ def get_free_time(meetings):
         free_time.append((meeting[1], end_time))
 
     return free_time
-
-
